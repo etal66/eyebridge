@@ -1,0 +1,296 @@
+<!--
+From Uiverse.io by kamehame-ha - https://uiverse.io/kamehame-ha/chilly-snake-91
+MIT License, Copyright (c) kamehame-ha (kameHame HA)
+
+From Uiverse.io by alexmaracinaru - https://uiverse.io/alexmaracinaru/empty-moose-12
+MIT License, Copyright (c) alexmaracinaru (Alex Maracinaru)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card</title>
+  <style>
+    html {
+      overflow: clip;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      box-sizing: border-box;
+      padding: 24px;
+      display: grid;
+      background: #e8e8e8;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    .cards {
+      --shorter-image-ratio: calc(2478 / 688);
+      display: grid;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .cards .red {
+      --card-image: url("./images/autumn-village.png");
+      --image-ratio: calc(2482 / 672);
+      background-color: #ad9b59;
+    }
+
+    .cards .blue {
+      --card-image: url("./images/snow-village.png");
+      --image-ratio: calc(2481 / 595);
+      background-color: #d2c9b9;
+    }
+
+    .cards .green {
+      --card-image: url("./images/forest.png");
+      --image-ratio: var(--shorter-image-ratio);
+      background-color: #858b69;
+    }
+
+    .cards > .card {
+      container-type: size;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .cards > .card::before {
+      --contain-width: min(100cqw, calc(100cqh * var(--image-ratio)));
+      --matched-width: min(100cqw, calc(100cqh * var(--shorter-image-ratio)));
+      --unmatched-share: clamp(0, calc((1440px - 100vw) / 640px), 1);
+      /* Match the shorter image's height, then crop any extra width at the sides. */
+      --width-at-matched-height: calc(var(--matched-width) * var(--image-ratio) / var(--shorter-image-ratio));
+      --image-width: calc(var(--width-at-matched-height) + (var(--contain-width) - var(--width-at-matched-height)) * var(--unmatched-share));
+      --crop-inset: calc((100cqw - var(--matched-width)) * (1 - var(--unmatched-share)) / 2);
+      --image-scale: max(1, calc(1 + (1440px - 100vw) / 1000px));
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      pointer-events: none;
+      background: var(--card-image) center / contain no-repeat;
+      background-size: calc(var(--image-width) * var(--image-scale)) auto;
+      clip-path: inset(0 var(--crop-inset));
+    }
+
+    @media (display-mode: fullscreen) {
+      .cards > .card::before {
+        --unmatched-share: 0;
+        --image-scale: 1;
+      }
+    }
+
+    .cards .card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+      transition: 400ms;
+    }
+
+    .cards .card p {
+      margin: 0;
+    }
+
+    .cards .card p.tip {
+      font-family: Arial, sans-serif;
+      font-size: 1em;
+      font-weight: 700;
+    }
+
+    .cards .card:hover {
+      transform: scale(1.1, 1.1);
+    }
+
+    .cards:hover > .card:not(:hover) {
+      filter: blur(10px);
+      transform: scale(0.9, 0.9);
+    }
+
+    .uiverse-shop-button {
+      border: none;
+      background: none;
+      color: white;
+      font-family: Arial, sans-serif;
+      cursor: pointer;
+    }
+
+    .uiverse-shop-label {
+      position: relative;
+      padding-bottom: 7px;
+      padding-right: 15px;
+      letter-spacing: 4px;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+
+    .uiverse-shop-button svg {
+      fill: currentColor;
+      transform: translateX(-8px);
+      transition: all 0.3s ease;
+    }
+
+    .uiverse-shop-button:hover svg {
+      transform: translateX(0);
+    }
+
+    .uiverse-shop-button:active svg {
+      transform: scale(0.9);
+    }
+
+    .uiverse-shop-label::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      bottom: 0;
+      left: 0;
+      background-color: currentColor;
+      transform: scaleX(0);
+      transform-origin: bottom right;
+      transition: transform 0.25s ease-out;
+    }
+
+    .uiverse-shop-button:hover .uiverse-shop-label::after {
+      transform: scaleX(1);
+      transform-origin: bottom left;
+    }
+
+    .scene-actions {
+      display: flex;
+      position: relative;
+    }
+
+    .scene-secondary-actions {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      translate: -50% 0;
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .scene-back-button .uiverse-shop-label {
+      padding-right: 0;
+      padding-left: 15px;
+    }
+
+    .scene-back-button svg {
+      transform: translateX(8px) scaleX(-1);
+    }
+
+    .scene-back-button:hover svg {
+      transform: translateX(0) scaleX(-1);
+    }
+
+    .scene-back-button:active svg {
+      transform: scale(-0.9, 0.9);
+    }
+
+    .scene-back-button .uiverse-shop-label::after {
+      transform-origin: bottom left;
+    }
+
+    .scene-back-button:hover .uiverse-shop-label::after {
+      transform-origin: bottom right;
+    }
+  </style>
+</head>
+<body>
+  <div class="cards">
+    <div class="card red">
+      <p class="tip">Village</p>
+      <div class="scene-actions">
+        <button class="uiverse-shop-button" type="button" onclick="window.location.assign('./village.html')">
+          <span class="uiverse-shop-label">Exploration mode</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="30" height="10" viewBox="0 0 46 16" aria-hidden="true">
+            <path d="M8,0,6.545,1.455l5.506,5.506H-30V9.039H12.052L6.545,14.545,8,16l8-8Z" transform="translate(30)"></path>
+          </svg>
+        </button>
+        <div class="scene-secondary-actions">
+          <button class="uiverse-shop-button scene-back-button" type="button" onclick="window.location.assign('../index.html#routes')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="30" height="10" viewBox="0 0 46 16" aria-hidden="true">
+              <path d="M8,0,6.545,1.455l5.506,5.506H-30V9.039H12.052L6.545,14.545,8,16l8-8Z" transform="translate(30)"></path>
+            </svg>
+            <span class="uiverse-shop-label">back</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="card blue">
+      <p class="tip">Mountain</p>
+      <div class="scene-actions">
+        <button class="uiverse-shop-button" type="button" onclick="window.location.assign('./snowfold-village.html')">
+          <span class="uiverse-shop-label">Exploration mode</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="30" height="10" viewBox="0 0 46 16" aria-hidden="true">
+            <path d="M8,0,6.545,1.455l5.506,5.506H-30V9.039H12.052L6.545,14.545,8,16l8-8Z" transform="translate(30)"></path>
+          </svg>
+        </button>
+        <div class="scene-secondary-actions">
+          <button class="uiverse-shop-button" type="button" onclick="window.location.assign('./snow-atelier/index.html')">
+            <span class="uiverse-shop-label">Build mode</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="30" height="10" viewBox="0 0 46 16" aria-hidden="true">
+              <path d="M8,0,6.545,1.455l5.506,5.506H-30V9.039H12.052L6.545,14.545,8,16l8-8Z" transform="translate(30)"></path>
+            </svg>
+          </button>
+          <button class="uiverse-shop-button scene-back-button" type="button" onclick="window.location.assign('../index.html#routes')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="30" height="10" viewBox="0 0 46 16" aria-hidden="true">
+              <path d="M8,0,6.545,1.455l5.506,5.506H-30V9.039H12.052L6.545,14.545,8,16l8-8Z" transform="translate(30)"></path>
+            </svg>
+            <span class="uiverse-shop-label">back</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="card green">
+      <p class="tip">Forest</p>
+      <div class="scene-actions">
+        <button class="uiverse-shop-button" type="button" onclick="window.location.assign('./forest.html')">
+          <span class="uiverse-shop-label">Exploration mode</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="30" height="10" viewBox="0 0 46 16" aria-hidden="true">
+            <path d="M8,0,6.545,1.455l5.506,5.506H-30V9.039H12.052L6.545,14.545,8,16l8-8Z" transform="translate(30)"></path>
+          </svg>
+        </button>
+        <div class="scene-secondary-actions">
+          <button class="uiverse-shop-button scene-back-button" type="button" onclick="window.location.assign('../index.html#routes')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="30" height="10" viewBox="0 0 46 16" aria-hidden="true">
+              <path d="M8,0,6.545,1.455l5.506,5.506H-30V9.039H12.052L6.545,14.545,8,16l8-8Z" transform="translate(30)"></path>
+            </svg>
+            <span class="uiverse-shop-label">back</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

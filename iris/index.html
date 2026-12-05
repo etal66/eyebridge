@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Track the movement of both irises in real time using your camera.">
+<title>Eye Movement Tracker</title>
+<link rel="stylesheet" href="./monitor.css">
+</head>
+<body>
+<header>
+<div class="header-inner">
+  <div class="brand"><svg aria-hidden="true" width="27" height="20" viewBox="0 0 27 20" fill="none"><path d="M1 10s4.6-7.5 12.5-7.5S26 10 26 10s-4.6 7.5-12.5 7.5S1 10 1 10Z" stroke="currentColor" stroke-width="1.6"/><circle cx="13.5" cy="10" r="3.4" stroke="currentColor" stroke-width="1.6"/></svg>Eye Tracker</div>
+  <span class="privacy"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32" fill="none"><path d="M16 2.5c4 2.5 7.7 3.6 12 4.3v7.1c0 6.6-4.3 12.2-12 15.4C8.3 26.1 4 20.5 4 13.9V6.8C8.3 6.1 12 5 16 2.5Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>Video stays local</span>
+</div>
+</header>
+<main>
+<h1>Eye Movement Tracker</h1>
+<p class="intro">Turn on your camera, keep your head still, and look in different directions.</p>
+<div class="grid">
+  <section class="camera" aria-label="Camera">
+    <div class="camera-head"><h2>Camera Preview</h2><span id="status" class="status" role="status">Ready</span></div>
+    <div class="view">
+      <video id="video" playsinline muted hidden aria-label="Live camera preview"></video>
+      <div class="guide" aria-hidden="true"></div>
+      <div class="placeholder" id="placeholder">
+        <svg aria-hidden="true" width="138" height="106" viewBox="0 0 138 106" fill="none">
+          <path d="M17 90h104l11 9H12Z" fill="#2d4b60" opacity=".7"/>
+          <path d="M18 31l13-2 9-15 39-1 10 16 27 1 8 8-1 49-8 7-96-1-8-8 1-46Z" fill="#9eb5c4" stroke="#263f53" stroke-width="2"/>
+          <path d="M16 26l13-1 9-15 38-1 10 16 29 1 6 7-1 48-6 7-98-1-7-7 1-47Z" fill="#fcf9ed" stroke="#263f53" stroke-width="2"/>
+          <path d="M14 39l1-8 17-2 9-14 33-1" stroke="#fcf9ed" stroke-width="2" stroke-linecap="round"/>
+          <path d="M15 37l101 1-1 38-99-1Z" fill="#6290b2" stroke="#3e627c" stroke-width="1.5"/>
+          <path d="M18 40l94 1" stroke="#ffe7b6" stroke-width="1.5"/>
+          <circle cx="68" cy="59" r="26" fill="#4b728f" opacity=".7"/>
+          <circle cx="65" cy="56" r="25" fill="#ffe7b6" stroke="#263f53" stroke-width="2"/>
+          <path d="M43 53a22 22 0 0 1 22-19" stroke="#fcf9ed" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="65" cy="56" r="17" fill="#3b5d74" stroke="#2d4b60" stroke-width="2"/>
+          <path d="M53 56c0-7 5-12 12-12" stroke="#6290b2" stroke-width="2" stroke-linecap="round"/>
+          <path d="M93 30h16v9H93Z" fill="#6290b2" stroke="#263f53" stroke-width="1.3"/>
+        </svg>
+        Camera is off
+      </div>
+    </div>
+    <div class="controls">
+      <p class="hint" id="hint">Allow camera access when prompted.</p>
+      <div class="monitor-buttons">
+        <button type="button" onclick="window.location.assign('../index.html#routes')">Back</button>
+        <button type="button" id="toggle" aria-describedby="hint">Start Tracking</button>
+      </div>
+    </div>
+  </section>
+  <section class="metrics metrics--trajectory" aria-labelledby="metrics-title">
+    <h2 id="metrics-title">Iris Movement</h2>
+    <canvas id="plot" class="plot" width="420" height="256" role="img" aria-label="Movement paths of both irises"></canvas>
+    <ul class="legend" aria-label="Trail colors">
+      <li><span class="swatch" aria-hidden="true"></span>Left eye</li>
+      <li><span class="swatch right" aria-hidden="true"></span>Right eye</li>
+    </ul>
+    <p class="detail">Shows the last 3 seconds. Dots mark current positions. Directions match the mirrored preview.</p>
+    <p class="detail">Iris positions are measured relative to the corners of each eye.</p>
+  </section>
+</div>
+<footer>Powered by <a href="https://github.com/google-ai-edge/mediapipe-samples-web/blob/main/src/tasks/face-landmarker.ts">Google MediaPipe Face Landmarker</a></footer>
+</main>
+<script src="./iris-session.js"></script>
+<script type="module">
+// Adapted from the Google MediaPipe web Face Landmarker sample (Apache-2.0).
+// https://github.com/google-ai-edge/mediapipe-samples-web
+const byId = id => document.getElementById(id);
+const video = byId('video');
+const button = byId('toggle');
+const status = byId('status');
+const hint = byId('hint');
+const placeholder = byId('placeholder');
+const plot = byId('plot');
+const ctx = plot.getContext('2d');
+const TRAIL_MS = 3000;
+let eyes = [
+  {color: '#855925', trail: []},
+  {color: '#315e7c', trail: []}
+];
+let lastPlotTime = 0;
+
+const assets = {
+  script: '../blink/vendor/vision_bundle.mjs',
+  wasm: '../blink/vendor/wasm',
+  model: '../blink/vendor/face_landmarker.task'
+};
+
+// Classic scripts can be loaded from a local file without module or fetch CORS checks.
+const directFile = location.protocol === 'file:';
+const detectorOptions = {
+  runningMode: 'VIDEO',
+  numFaces: 1,
+  outputFaceBlendshapes: true
+};
+
+function loadPortableAsset(file, key) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = new URL('../blink/portable/' + file, location.href);
+    script.onload = () => {
+      script.remove();
+      const data = globalThis[key];
+      delete globalThis[key];
+      if (data) resolve(data);
+      else reject(new Error('Invalid portable asset: ' + file));
+    };
+    script.onerror = () => {
+      script.remove();
+      reject(new Error('Missing portable asset: ' + file));
+    };
+    document.head.append(script);
+  });
+}
+
+function decodeAsset(encoded) {
+  const decoded = atob(encoded);
+  return Uint8Array.from(decoded, char => char.charCodeAt(0));
+}
+
+async function openPortableDetector() {
+  const vision = await loadPortableAsset('vision.js', '__blinkVision');
+  const urls = [];
+  function assetUrl(encoded, type) {
+    const url = URL.createObjectURL(new Blob([decodeAsset(encoded)], {type}));
+    urls.push(url);
+    return url;
+  }
+  try {
+    const {FilesetResolver, FaceLandmarker} = await import(assetUrl(vision.module, 'text/javascript'));
+    const variant = await FilesetResolver.isSimdSupported() ? 'internal' : 'nosimd_internal';
+    const wasm = await loadPortableAsset('wasm-' + variant + '.js', '__blinkWasm');
+    return await FaceLandmarker.createFromOptions({
+      wasmLoaderPath: assetUrl(wasm.loader, 'text/javascript'),
+      wasmBinaryPath: assetUrl(wasm.binary, 'application/wasm')
+    }, {
+      ...detectorOptions,
+      baseOptions: {modelAssetBuffer: decodeAsset(vision.model)}
+    });
+  } finally {
+    urls.forEach(url => URL.revokeObjectURL(url));
+  }
+}
+
+async function openDetector() {
+  if (!directFile) {
+    try {
+      const {FilesetResolver, FaceLandmarker} = await import(assets.script);
+      const files = await FilesetResolver.forVisionTasks(new URL(assets.wasm, location.href).href);
+      return await FaceLandmarker.createFromOptions(files, {
+        ...detectorOptions,
+        baseOptions: {modelAssetPath: new URL(assets.model, location.href).href}
+      });
+    } catch (error) {
+      console.warn('Standard model loading failed. Trying packaged assets:', error);
+    }
+  }
+  return openPortableDetector();
+}
+
+let stream;
+let detector;
+let frameWorker;
+let cancelWorkerSetup;
+let frameTimer;
+let mainReader;
+let active = false;
+let lastVideoTime = -1;
+let session;
+
+function setStatus(label, message, tone = '') {
+  if (status.textContent !== label) status.textContent = label;
+  if (hint.textContent !== message) hint.textContent = message;
+  status.dataset.tone = tone;
+}
+
+function drawPlot(now) {
+  const {width, height} = plot;
+  const scale = 310;
+  const x = point => width / 2 + point.x * scale;
+  const y = point => height / 2 + point.y * scale;
+  ctx.clearRect(0, 0, width, height);
+  ctx.strokeStyle = '#c9d9e2';
+  ctx.lineWidth = 1;
+  for (let step = -5; step <= 5; step += 1) {
+    const col = width / 2 + step * scale / 10;
+    const row = height / 2 + step * scale / 10;
+    ctx.beginPath();
+    ctx.moveTo(col, 0);
+    ctx.lineTo(col, height);
+    ctx.moveTo(0, row);
+    ctx.lineTo(width, row);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#8daec4';
+  ctx.beginPath();
+  ctx.moveTo(width / 2, 0);
+  ctx.lineTo(width / 2, height);
+  ctx.moveTo(0, height / 2);
+  ctx.lineTo(width, height / 2);
+  ctx.stroke();
+  ctx.fillStyle = '#263f53';
+  ctx.font = '15px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Up', width / 2 + 17, 22);
+  ctx.fillText('Down', width / 2 + 17, height - 10);
+  ctx.fillText('L', 17, height / 2 - 9);
+  ctx.fillText('R', width - 17, height / 2 - 9);
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  for (const eye of eyes) {
+    while (eye.trail.length && now - eye.trail[0].time > TRAIL_MS) eye.trail.shift();
+    ctx.strokeStyle = eye.color;
+    ctx.fillStyle = eye.color;
+    for (let i = 1; i < eye.trail.length; i += 1) {
+      const before = eye.trail[i - 1];
+      const point = eye.trail[i];
+      if (!point.connected) continue;
+      ctx.globalAlpha = 0.18 + 0.82 * (1 - (now - point.time) / TRAIL_MS);
+      ctx.beginPath();
+      ctx.moveTo(x(before), y(before));
+      ctx.lineTo(x(point), y(point));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (eye.last) {
+      ctx.beginPath();
+      ctx.arc(x(eye.last), y(eye.last), 5, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  }
+}
+
+function stop(label = 'Tracking Ended', message = 'Start tracking again for a new session.', tone = '') {
+  active = false;
+  clearTimeout(frameTimer);
+  mainReader?.cancel().catch(() => {});
+  cancelWorkerSetup?.();
+  frameWorker?.postMessage({type: 'stop'});
+  frameWorker = undefined;
+  stream?.getTracks().forEach(track => track.stop());
+  stream = undefined;
+  video.srcObject = null;
+  video.hidden = true;
+  placeholder.hidden = false;
+  button.disabled = false;
+  button.removeAttribute('data-running');
+  button.textContent = 'Start Tracking';
+  setStatus(label, message, tone);
+  eyes = eyes.map(eye => ({...eye, last: undefined}));
+  drawPlot(lastPlotTime);
+}
+
+function updateTracking(stats) {
+  lastPlotTime = stats.now;
+  eyes = eyes.map((eye, i) => ({...eye, ...stats.eyes[i]}));
+  if (stats.state === 'tracking') {
+    setStatus('Tracking', 'Keep your head still and watch the trails.', 'live');
+  } else {
+    const message = stats.state === 'face-missing' ? 'Move your face back into view.' : 'Open your eyes and keep both in view.';
+    setStatus('Tracking Paused', message);
+  }
+  if (!document.hidden) drawPlot(lastPlotTime);
+}
+
+async function startFrameWorker(track) {
+  if (typeof Worker !== 'function') return;
+
+  const worker = new Worker('./iris-worker.js');
+  frameWorker = worker;
+  try {
+    return await new Promise((resolve, reject) => {
+      let ready = false;
+      const fail = error => {
+        if (frameWorker !== worker) return;
+        if (ready) {
+          console.error(error);
+          stop('Tracking stopped', 'Video processing failed. Press Start to try again.', 'error');
+        } else {
+          reject(error);
+        }
+      };
+      const timeout = setTimeout(() => fail(new Error("Camera frame setup timed out.")), 15_000);
+      const finishSetup = () => {
+        clearTimeout(timeout);
+        cancelWorkerSetup = undefined;
+      };
+      cancelWorkerSetup = () => {
+        finishSetup();
+        reject(new DOMException("Session ended.", "AbortError"));
+      };
+      worker.onmessage = ({data}) => {
+        if (frameWorker !== worker) return;
+        if (data.type === 'frame') {
+          if (!ready) {
+            ready = true;
+            finishSetup();
+            resolve(data);
+          } else if (active) {
+            updateTracking(data.stats);
+          }
+          worker.postMessage({type: 'next-snapshot'});
+        } else if (data.type === 'ended' && ready) {
+          stop('Camera disconnected', 'Check your camera and start again.', 'error');
+        } else {
+          finishSetup();
+          fail(new Error(data.message || "Camera frames ended."));
+        }
+      };
+      worker.onerror = event => {
+        finishSetup();
+        fail(event.error || new Error("Camera frame worker failed."));
+      };
+
+      let clone;
+      try {
+        if (typeof MediaStreamTrackProcessor === 'function') {
+          const {readable} = new MediaStreamTrackProcessor({track, maxBufferSize: 1});
+          worker.postMessage({frames: readable}, [readable]);
+        } else {
+          clone = track.clone();
+          worker.postMessage({track: clone}, [clone]);
+        }
+      } catch (error) {
+        clone?.stop();
+        finishSetup();
+        reject(error);
+      }
+    });
+  } catch (error) {
+    worker.postMessage({type: 'stop'});
+    if (frameWorker === worker) {
+      frameWorker = undefined;
+      cancelWorkerSetup?.();
+    }
+    throw error;
+  }
+}
+
+function trackImage(image, now) {
+  const result = detector.detectForVideo(image, performance.now());
+  updateTracking(session.sample(result, now, image.videoWidth || image.width, image.videoHeight || image.height));
+}
+
+function handleProcessingError(error) {
+  console.error(error);
+  stop('Tracking stopped', 'Video processing failed. Press Start to try again.', 'error');
+}
+
+function scanVideo() {
+  if (!active) return;
+  if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && lastVideoTime !== video.currentTime) {
+    lastVideoTime = video.currentTime;
+    try {
+      trackImage(video, performance.now());
+    } catch (error) {
+      handleProcessingError(error);
+      return;
+    }
+  }
+  frameTimer = setTimeout(scanVideo, 30);
+}
+
+async function scanCameraFrames(reader, activeStream) {
+  let lastTime = -Infinity;
+  try {
+    while (active && stream === activeStream) {
+      const {done, value: frame} = await reader.read();
+      if (done) break;
+      let bitmap;
+      try {
+        const now = frame.timestamp / 1000;
+        if (now <= lastTime) continue;
+        lastTime = now;
+        bitmap = await createImageBitmap(frame);
+        if (active && stream === activeStream) trackImage(bitmap, now);
+      } finally {
+        bitmap?.close();
+        frame.close();
+      }
+    }
+  } catch (error) {
+    if (active && stream === activeStream) handleProcessingError(error);
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+    if (mainReader === reader) mainReader = undefined;
+    if (active && stream === activeStream) scanVideo();
+  }
+}
+
+async function start() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    setStatus('Camera unavailable', 'Open this page over HTTPS or on localhost.', 'error');
+    return;
+  }
+  button.disabled = true;
+  let activeStream;
+  let stage = 'camera';
+  try {
+    setStatus('Camera permission needed', 'Select Allow in the browser prompt.');
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {facingMode: 'user', width: {ideal: 640}, height: {ideal: 480}, frameRate: {ideal: 30}}
+    });
+    activeStream = stream;
+    const [track] = activeStream.getVideoTracks();
+    track.addEventListener('ended', () => {
+      if (stream === activeStream) stop('Camera disconnected', 'Check your camera and start again.', 'error');
+    });
+    video.srcObject = stream;
+    const preview = video.play();
+    preview?.catch(() => {});
+    video.hidden = false;
+    placeholder.hidden = true;
+
+    stage = 'model';
+    setStatus('Loading model', 'The first run may take a moment to load.');
+    let firstFrame;
+    try {
+      if (!directFile) firstFrame = await startFrameWorker(track);
+    } catch (error) {
+      if (stream !== activeStream) return;
+      console.warn('Background tracking is unavailable:', error);
+    }
+    if (stream !== activeStream) return;
+
+    if (!firstFrame) await preview;
+    if (stream !== activeStream) return;
+    if (!firstFrame && !detector) {
+      detector = await openDetector();
+    }
+
+    if (stream !== activeStream) return;
+    if (!stream?.active) {
+      stop('Camera disconnected', 'Check your camera and start again.', 'error');
+      return;
+    }
+    lastVideoTime = -1;
+    session = new IrisSession();
+    eyes = eyes.map(eye => ({color: eye.color, trail: []}));
+    lastPlotTime = 0;
+    drawPlot(lastPlotTime);
+    active = true;
+    button.disabled = false;
+    button.setAttribute('data-running', '');
+    button.textContent = 'Stop Tracking';
+    setStatus('Looking for your face', 'Keep your face inside the frame.');
+    if (firstFrame) {
+      updateTracking(firstFrame.stats);
+    } else if (typeof MediaStreamTrackProcessor === 'function') {
+      try {
+        mainReader = new MediaStreamTrackProcessor({track, maxBufferSize: 1}).readable.getReader();
+        scanCameraFrames(mainReader, activeStream);
+      } catch (error) {
+        console.warn('Direct camera frames are unavailable:', error);
+        scanVideo();
+      }
+    } else {
+      scanVideo();
+    }
+  } catch (error) {
+    if (activeStream && stream !== activeStream) return;
+    console.error(error);
+    const denied = error.name === 'NotAllowedError' || error.name === 'SecurityError';
+    const message = stage === 'model' ? (directFile
+      ? 'Keep the extracted files together, then launch Start EYEBRIDGE.cmd and try again.'
+      : 'The local model could not initialize. Keep all project files together and try again in Chrome or Edge.')
+      : denied ? 'Allow camera access in your browser site settings.'
+      : error.name === 'NotFoundError' ? 'Connect a camera and try again.'
+      : 'Check your camera or close other apps using it.';
+    stop(stage === 'model' ? 'Model failed to load' : 'Camera is off', message, 'error');
+  }
+}
+
+button.addEventListener('click', () => active ? stop() : start());
+document.addEventListener('visibilitychange', () => {
+  if (active && !document.hidden) drawPlot(lastPlotTime);
+});
+window.addEventListener('pagehide', () => { if (stream) stop(); });
+drawPlot(lastPlotTime);
+</script>
+</body>
+</html>

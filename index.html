@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eyebridge</title>
+  <meta name="description" content="A cinematic eye-care experience from Eyebridge." />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="coins.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="site-shell">
+    <section class="cinema-scroll" id="cinema" aria-label="Eyebridge cinematic scroll story">
+      <div class="stage">
+        <div class="world">
+          <img class="scene-img sky-img" src="assets/sky.webp" alt="" />
+          <header class="site-header" aria-label="Primary navigation">
+            <a class="site-logo" href="#cinema">Eyebridge</a>
+            <nav class="site-nav" aria-label="Main menu">
+              <a href="#cinema">Home page</a>
+              <a href="#bridge">Intro</a>
+              <a href="#bazaar">Rules</a>
+              <a href="#routes">Options</a>
+            </nav>
+            <div class="site-coin-total" id="site-coin-total" hidden>
+              <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" fill="#e6bc65" stroke="#805526" stroke-width="1.4"/>
+                <circle cx="12" cy="12" r="7" fill="#f6d88d" stroke="#ae7837" stroke-width="1.1"/>
+                <path d="m12 8.5 2.8 3.5-2.8 3.5L9.2 12Z" fill="#b6813c"/>
+              </svg>
+              <output id="site-coin-count" aria-live="off" aria-label="Coin count">0</output>
+                    </div>
+          </header>
+          <div class="back-stack">
+            <img class="scene-img back-img back-four" src="assets/mountains.webp" alt="" />
+            <section class="sights-slider" aria-label="Eyebridge options">
+              <div class="sights-track">
+                <article class="sight-card" tabindex="0" role="link" aria-label="Open Pokedex card" data-sight-url="./pokedex/index.html">
+                  <span class="sight-kicker">EXPLORATION</span>
+                  <img class="sight-pin" src="assets/pin-star.webp" alt="" />
+                  <h3>Pokedex</h3>
+                  <p>Unlock characters and scenes with gold coins</p>
+                </article>
+                <article class="sight-card" tabindex="0" role="link" aria-label="Open Scene selection card" data-sight-url="./scenes/index.html">
+                  <span class="sight-kicker">EXPLORATION</span>
+                  <img class="sight-pin" src="assets/pin-bazaar.webp" alt="" />
+                  <h3>Scene selection</h3>
+                  <p>Let's start exploring!</p>
+                </article>
+                <article class="sight-card" tabindex="0" role="link" aria-label="Open Blinking Monitoring card" data-sight-url="./blink/index.html">
+                  <span class="sight-kicker">ACTIVITY</span>
+                  <img class="sight-pin" src="assets/pin-figure.webp" alt="" />
+                  <h3>Blinking Monitoring</h3>
+                  <p>Maintain a healthy blinking frequency to earn gold coins.</p>
+                </article>
+                <article class="sight-card" tabindex="0" role="link" aria-label="Open Moving eyes card" data-sight-url="./iris/index.html">
+                  <span class="sight-kicker">ACTIVITY</span>
+                  <img class="sight-pin" src="assets/pin-star.webp" alt="" />
+                  <h3>Moving eyes</h3>
+                  <p>Move your eyes according to the instructions and earn gold coins.</p>
+                </article>
+                <article class="sight-card" tabindex="0" role="link" aria-label="Open Close Eyes for Rest card" data-sight-url="./closure/index.html">
+                  <span class="sight-kicker">ACTIVITY</span>
+                  <img class="sight-pin" src="assets/pin-bazaar.webp" alt="" />
+                  <h3>Close Eyes for Rest</h3>
+                  <p>Close your eyes and rest to earn gold coins.</p>
+                </article>
+              </div>
+            </section>
+            <img class="scene-img back-img back-bazaar" src="assets/bazaar.webp" alt="" />
+          </div>
+          <div class="sights-controls" aria-label="Slider controls">
+            <button class="sight-nav sight-prev" aria-label="Previous sight">←</button>
+            <button class="sight-nav sight-next" aria-label="Next sight">→</button>
+          </div>
+          <h1 class="hero-title">EYEBRIDGE</h1>
+          <img class="scene-img splitframe-img splitframe-left" src="assets/old-town-left.webp" alt="" />
+          <img class="scene-img splitframe-img splitframe-right" src="assets/old-town-right.webp" alt="" />
+          <img class="scene-img bridge-img" src="assets/bridge.webp" alt="" />
+          <img class="scene-img frame-two-img" src="assets/river-banks.webp" alt="" />
+          <div class="shade"></div>
+        </div>
+        <section class="intro-copy" aria-label="Eyebridge overview">
+          <p>Create your own world through healthy eye habits</p>
+        </section>
+        <section class="story-panel story-panel-bridge" aria-label="Old Bridge details">
+          <h2>Build a bridge between screen time and eye relief.</h2>
+          <p>In the digital age, prolonged screen exposure often leaves our eyes with little chance to rest.</p>
+        </section>
+        <section class="story-panel story-panel-bazaar" aria-label="Old town details">
+          <h2>Earn gold coins with healthy eye–care habits!</h2>
+          <p>Gold coins can be used to unlock different characters and scenes, enriching the game environment.</p>
+          <button class="note-button">
+            <span aria-hidden="true">↗</span>
+            <span>start exploring</span>
+          </button>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

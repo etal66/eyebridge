@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Snow Atelier</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="world" aria-label="Interactive illustrated snowscape"></canvas><div class="paper" aria-hidden="true"></div>
+<nav aria-label="Snow tools">
+<button id="cameraTool" aria-label="360° view" title="360° view" aria-pressed="false" aria-controls="cameraViews"><svg viewBox="0 0 32 32"><path d="M4 16Q16 5 28 16Q16 27 4 16Z"/><circle cx="16" cy="16" r="4"/><path d="M10 5a12 12 0 0 1 12 0M10 27a12 12 0 0 0 12 0"/></svg></button>
+<button data-item="carrot" draggable="true" aria-label="Carrot"><svg viewBox="0 0 32 32"><path fill="#d56d3f" d="M7 27 13 9Q21 7 23 16Z"/><path d="m17 9 2-6m2 7 6-5M13 16l4 2m-6 4 3 1"/></svg></button>
+<button data-item="branch" draggable="true" aria-label="Twig"><svg viewBox="0 0 32 32"><path stroke-width="3" d="m8 27 15-23M14 18l-6-7m10 3 9-2m-7-5-2-4"/></svg></button>
+<button data-item="button" draggable="true" aria-label="Button"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="#303849"/><g fill="#dcdedc" stroke="none"><circle cx="13" cy="13" r="1.6"/><circle cx="19" cy="13" r="1.6"/><circle cx="13" cy="19" r="1.6"/><circle cx="19" cy="19" r="1.6"/></g></svg></button>
+<button data-item="stone" draggable="true" aria-label="Stone"><svg viewBox="0 0 32 32"><path fill="#8b94a6" d="m5 21 3-10 12-5 8 12-4 8-13 1Z"/><path d="m8 11 9 5 7 10m-7-10 3-10"/></svg></button>
+<button data-item="hat" draggable="true" aria-label="Knit hat"><svg viewBox="0 0 32 32"><path fill="#d6a348" d="M7 22V17a9 9 0 0 1 18 0v5Z"/><rect x="5" y="21" width="22" height="6" rx="3" fill="#e8bd68"/><circle cx="16" cy="6" r="3" fill="#e8bd68"/></svg></button>
+<button data-item="scarf" draggable="true" aria-label="Red scarf"><svg viewBox="0 0 32 32"><path fill="#bf4a3e" d="M5 9q11-5 22 0v7H13l4 12H9L6 16Z"/><path d="m10 24 5-1M14 9v7"/></svg></button>
+<button data-item="bucket" draggable="true" aria-label="Bucket"><svg viewBox="0 0 32 32"><path fill="#628f93" d="m6 12 3 16h14l3-16Z"/><ellipse cx="16" cy="12" rx="10" ry="3"/><path d="M8 12V9a8 8 0 0 1 16 0v3"/></svg></button>
+<button id="seed" aria-label="Place a snowball"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="#e2e3e1"/><path stroke="#798eae" stroke-width="5" d="M13 7q-11 11 2 18"/></svg></button>
+<i></i><button id="lift" aria-label="Toggle lift mode" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M16 22V5m-6 6 6-6 6 6M6 23v5h20v-5"/></svg></button>
+<button id="rotate" aria-label="Rotate selected object" aria-pressed="false"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="12" ry="5"/><ellipse cx="16" cy="16" rx="5" ry="12"/><path d="m25 10 3 6-6 1"/></svg></button>
+<i></i><button id="lights" aria-label="Place Christmas lights" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M3 7q12 17 26 0M7 12v5m9-1v5m9-9v5"/><ellipse cx="7" cy="20" rx="2.5" ry="4" fill="#e3b953"/><ellipse cx="16" cy="24" rx="2.5" ry="4" fill="#bf4a3e"/><ellipse cx="25" cy="20" rx="2.5" ry="4" fill="#6e9882"/></svg></button>
+<button id="fenceTool" aria-label="Drag to place a fence" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M5 27V6l3-3 3 3v21m10 0V6l3-3 3 3v21M3 13h26M3 21h26"/></svg></button><button id="daytime" aria-label="Toggle day and dusk" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M22 4a12 12 0 1 0 6 18A11 11 0 0 1 22 4Z"/></svg></button><i></i><button id="reset" aria-label="Reset snow scene"><svg viewBox="0 0 32 32"><path d="M7 11a10 10 0 1 1-1 9M7 4v8h8"/></svg></button>
+<button id="photo" aria-label="Save image"><svg viewBox="0 0 32 32"><path d="M4 11h7l2-4h7l2 4h6v15H4Z"/><circle cx="16" cy="18" r="5"/></svg></button>
+<button id="inventoryOpen" aria-label="Yard inventory" aria-expanded="false"><svg viewBox="0 0 32 32"><path d="M4 8h24v20H4ZM4 13h24M12 8V4h8v4M13 18h6"/></svg></button><button id="guideOpen" aria-label="Open controls" aria-expanded="false"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M12 12a4 4 0 1 1 6 4c-2 1-2 2-2 4m0 4v.1"/></svg></button>
+</nav><div id="error" hidden aria-label="WebGL could not start"><svg width="64" height="64" viewBox="0 0 32 32"><path fill="none" stroke="#924b40" d="m16 3 14 25H2ZM16 11v9m0 2v2"/></svg></div>
+<div id="cameraViews" role="group" aria-label="View presets" hidden>
+<button id="cameraOblique" aria-pressed="true">Angled</button>
+<button id="cameraFront" aria-pressed="false">Front</button>
+<button id="cameraRear" aria-pressed="false">Rear</button>
+</div>
+<svg id="lightPreview" aria-hidden="true"><line id="rangeLine" stroke="#858b91" stroke-width="2" stroke-dasharray="7 7"/><circle id="rangeStart" r="4" fill="#858b91"/><circle id="rangeEnd" r="4" fill="#858b91"/></svg>
+<aside id="lightOptions" hidden><span>Drag across trees, fences, or props to place lights</span><button id="lightPalette" aria-label="Toggle warm white or multicolored lights"><span class="swatches"><i></i><i></i><i></i></span></button><button id="lightUndo" aria-label="Undo last light string"><svg viewBox="0 0 32 32"><path d="m11 8-7 6 7 6M5 14h13a8 8 0 0 1 0 16"/></svg></button><button id="lightClose" aria-label="Exit light tool"><svg viewBox="0 0 32 32"><path d="m9 9 14 14m0-14L9 23"/></svg></button></aside>
+<aside id="guide" hidden aria-label="Controls"><button id="guideClose" aria-label="Close controls"><svg viewBox="0 0 32 32"><path d="m10 10 12 12m0-12L10 22"/></svg></button>
+<h2>Controls</h2>
+<ul>
+<li><strong>View:</strong> Choose Angled, Front, or Rear with the eye icon. Left-drag or swipe to orbit. Click the eye again or press Esc to exit. Right-drag to orbit, or Shift + right-drag to pan. Scroll up to zoom in and down to zoom out over empty snow. With the eye tool on, scroll anywhere in the scene.</li>
+<li><strong>Make a snowball:</strong> Left-drag in circles over empty snow. The ball grows until it reaches its size limit.</li>
+<li><strong>Roll a snowball:</strong> Point at a snowball, keep scrolling, and move the mouse. The farther it rolls, the bigger it gets.</li>
+<li><strong>Move and stack:</strong> Left-drag to move an object. Hold Space and left-drag to lift it, then lower it gently onto another snowball to stack it. Drag upward to lift it higher.</li>
+<li><strong>Throw:</strong> Lift a snowball, drag it quickly, then release.</li>
+<li><strong>Decorate and rotate:</strong> Drag hats, scarves, and other accessories from the toolbar onto a snowball. Select an accessory, press R, and drag one of the three rings to rotate it.</li>
+<li><strong>Yard items:</strong> Open the inventory with the box icon. Click an item to add it or drag it into the scene. Drag to move it. Select it and click the trash icon or press Delete to remove it. The house stays in place.</li>
+<li><strong>Fence:</strong> Click the fence icon, drag a line across the snow, and release. While the tool is active, press Ctrl + Z to undo the last section or Esc to exit.</li>
+<li><strong>String lights:</strong> Click the lights icon and drag across a tree, fence, or prop. Release to wrap or drape the lights. Use the top buttons to change colors or undo. Press Esc to exit.</li>
+<li><strong>Sled and snow:</strong> Drag the sled to leave two tracks.</li>
+<li><strong>Day and dusk:</strong> Click the moon icon to switch. At dusk, the lights illuminate nearby snow.</li>
+<li><strong>Reset and save:</strong> Click the circular arrow to reset or the camera to save an image. Reloading restores the starting layout.</li>
+</ul><p class="guide-note">Click × in the top right or press Esc to close. Click the question mark to reopen.</p></aside>
+<aside id="inventory" hidden aria-label="Yard inventory"></aside><aside id="itemActions" hidden><button id="itemDelete" aria-label="Delete selected yard item"><svg viewBox="0 0 32 32"><path d="M7 8h18M12 8V4h8v4M9 8l1 20h12l1-20M14 13v10m4-10v10"/></svg></button></aside><div id="feedback" role="status" aria-live="polite"></div>
+<button class="atelier-back" type="button" onclick="window.location.assign('../index.html')"><span>Back</span></button>
+<script src="vendor/three.min.js"></script><script src="snow-core.js"></script><script src="garland-core.js"></script><script src="yard-inventory.js"></script><script src="home-garden.js"></script><script src="winter-garden.js"></script><script src="app.js"></script></body></html>

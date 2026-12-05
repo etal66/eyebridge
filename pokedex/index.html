@@ -1,0 +1,404 @@
+<!--
+From Uiverse.io by Javierrocadev - https://uiverse.io/Javierrocadev/red-stingray-37
+MIT License, Copyright (c) Javierrocadev (Javier Roca)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card by Javierrocadev</title>
+  <style>
+    .card-preview {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      place-items: center;
+      font-family: system-ui, sans-serif;
+    }
+
+    .card-preview::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        linear-gradient(#C6DEEAB3, #C6DEEAB3),
+        url("./paper-texture.jpg") center / cover no-repeat #C6DEEA;
+      background-blend-mode: normal, multiply;
+      opacity: 0.96;
+    }
+
+    .card-preview__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, 250px);
+      justify-content: center;
+      gap: 24px;
+      width: min(798px, calc(100% - 32px));
+      padding-block: 24px;
+    }
+
+    .red-stingray-card {
+      width: 250px;
+      height: 200px;
+      border-radius: 15px;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .red-stingray-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: rgba(105, 13, 197, 0.103);
+      opacity: 0.8;
+    }
+
+    .card-preview__grid > .red-stingray-card:first-child::after {
+      background: url("./first-card-background.png") center / cover no-repeat;
+    }
+
+    .card-preview__grid > .red-stingray-card:nth-child(2)::after {
+      background: url("./second-card-background.png") center / cover no-repeat;
+      opacity: 0.9;
+    }
+
+    .card-preview__grid > .red-stingray-card:nth-child(3)::after {
+      background: url("./third-card-background.png") center / cover no-repeat;
+    }
+
+    .card-preview__grid > .red-stingray-card:nth-child(4)::after {
+      background: url("./fifth-card-background.png") center / cover no-repeat;
+    }
+
+    .card-preview__grid > .red-stingray-card:nth-child(5)::after,
+    .card-preview__grid > .red-stingray-card:nth-child(6)::after {
+      background-color: #FFE7B6;
+      opacity: 0.7;
+    }
+
+    .red-stingray-card::before {
+      content: "";
+      height: 100px;
+      width: 100px;
+      position: absolute;
+      top: -40%;
+      left: -20%;
+      border-radius: 50%;
+      border: 35px solid rgba(255, 255, 255, 0.102);
+      transition: all 0.8s ease;
+      filter: blur(0.5rem);
+    }
+
+    .red-stingray-card__text {
+      flex-grow: 1;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      color: aliceblue;
+      font-weight: 900;
+      font-size: 1.2em;
+    }
+
+    .red-stingray-card__subtitle {
+      font-size: 0.6em;
+      font-weight: 300;
+      color: rgba(240, 248, 255, 0.691);
+    }
+
+    .red-stingray-card__icons {
+      display: flex;
+      justify-items: center;
+      align-items: center;
+      width: 250px;
+      border-radius: 0 0 15px 15px;
+      overflow: hidden;
+    }
+
+    .red-stingray-card__button {
+      border: none;
+      width: 84px;
+      height: 35px;
+      background-color: rgba(247, 234, 234, 0.589);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .red-stingray-card__icon {
+      width: 25px;
+      height: 25px;
+      stroke: rgb(38, 59, 126);
+    }
+
+    .red-stingray-card__button:hover {
+      background-color: rgb(247, 234, 234);
+    }
+
+    .red-stingray-card:hover::before {
+      width: 140px;
+      height: 140px;
+      top: -30%;
+      left: 50%;
+      filter: blur(0);
+    }
+
+    .uiverse-shop-button {
+      border: none;
+      background: none;
+      color: white;
+      font-family: Arial, sans-serif;
+      cursor: pointer;
+    }
+
+    .uiverse-shop-label {
+      position: relative;
+      padding-bottom: 7px;
+      padding-right: 15px;
+      letter-spacing: 4px;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+
+    .uiverse-shop-button svg {
+      fill: currentColor;
+      transform: translateX(-8px);
+      transition: all 0.3s ease;
+    }
+
+    .uiverse-shop-button:hover svg {
+      transform: translateX(0);
+    }
+
+    .uiverse-shop-button:active svg {
+      transform: scale(0.9);
+    }
+
+    .uiverse-shop-label::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      bottom: 0;
+      left: 0;
+      background-color: currentColor;
+      transform: scaleX(0);
+      transform-origin: bottom right;
+      transition: transform 0.25s ease-out;
+    }
+
+    .uiverse-shop-button:hover .uiverse-shop-label::after {
+      transform: scaleX(1);
+      transform-origin: bottom left;
+    }
+
+    .scene-back-button .uiverse-shop-label {
+      padding-right: 0;
+      padding-left: 15px;
+    }
+
+    .scene-back-button svg {
+      transform: translateX(8px) scaleX(-1);
+    }
+
+    .scene-back-button:hover svg {
+      transform: translateX(0) scaleX(-1);
+    }
+
+    .scene-back-button:active svg {
+      transform: scale(-0.9, 0.9);
+    }
+
+    .scene-back-button .uiverse-shop-label::after {
+      transform-origin: bottom left;
+    }
+
+    .scene-back-button:hover .uiverse-shop-label::after {
+      transform-origin: bottom right;
+    }
+
+    .pokedex-back {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 940px) {
+      .pokedex-back { top: 0; left: 16px; }
+    }
+  </style>
+</head>
+<body class="card-preview">
+  <main class="card-preview__grid">
+    <article class="red-stingray-card">
+      <div class="red-stingray-card__text">
+        <span>Mountain(exploration)</span>
+      </div>
+      <div class="red-stingray-card__icons">
+        <a class="red-stingray-card__button" href="#" aria-label="Download">
+          <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="red-stingray-card__icon" aria-hidden="true">
+            <path stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M31.8,64.5a14.5,14.5,0,0,1-3.2-28.7,17.5,17.5,0,0,1-.4-4,18.2,18.2,0,0,1,36-3.6h.3a18.2,18.2,0,0,1,3.7,36M39.1,75.4,50,86.3m0,0L60.9,75.4M50,86.3V42.7"></path>
+          </svg>
+        </a>
+        <a class="red-stingray-card__button" href="#" aria-label="Attachment">
+          <svg class="red-stingray-card__icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4.317,16.411c-1.423-1.423-1.423-3.737,0-5.16l8.075-7.984c0.994-0.996,2.613-0.996,3.611,0.001C17,4.264,17,5.884,16.004,6.88l-8.075,7.984c-0.568,0.568-1.493,0.569-2.063-0.001c-0.569-0.569-0.569-1.495,0-2.064L9.93,8.828c0.145-0.141,0.376-0.139,0.517,0.005c0.141,0.144,0.139,0.375-0.006,0.516l-4.062,3.968c-0.282,0.282-0.282,0.745,0.003,1.03c0.285,0.284,0.747,0.284,1.032,0l8.074-7.985c0.711-0.71,0.711-1.868-0.002-2.579c-0.711-0.712-1.867-0.712-2.58,0l-8.074,7.984c-1.137,1.137-1.137,2.988,0.001,4.127c1.14,1.14,2.989,1.14,4.129,0l6.989-6.896c0.143-0.142,0.375-0.14,0.516,0.003c0.143,0.143,0.141,0.374-0.002,0.516l-6.988,6.895C8.054,17.836,5.743,17.836,4.317,16.411"></path>
+          </svg>
+        </a>
+        <a class="red-stingray-card__button" href="#" aria-label="More options">
+          <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="red-stingray-card__icon" aria-hidden="true">
+            <path stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M21.9,50h0M50,50h0m28.1,0h0M25.9,50a4,4,0,1,1-4-4A4,4,0,0,1,25.9,50ZM54,50a4,4,0,1,1-4-4A4,4,0,0,1,54,50Zm28.1,0a4,4,0,1,1-4-4A4,4,0,0,1,82.1,50Z"></path>
+          </svg>
+        </a>
+      </div>
+    </article>
+
+    <article class="red-stingray-card">
+      <div class="red-stingray-card__text">
+        <span>Mountain(build)</span>
+      </div>
+      <div class="red-stingray-card__icons">
+        <a class="red-stingray-card__button" href="#" aria-label="Download">
+          <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="red-stingray-card__icon" aria-hidden="true">
+            <path stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M31.8,64.5a14.5,14.5,0,0,1-3.2-28.7,17.5,17.5,0,0,1-.4-4,18.2,18.2,0,0,1,36-3.6h.3a18.2,18.2,0,0,1,3.7,36M39.1,75.4,50,86.3m0,0L60.9,75.4M50,86.3V42.7"></path>
+          </svg>
+        </a>
+        <a class="red-stingray-card__button" href="#" aria-label="Attachment">
+          <svg class="red-stingray-card__icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4.317,16.411c-1.423-1.423-1.423-3.737,0-5.16l8.075-7.984c0.994-0.996,2.613-0.996,3.611,0.001C17,4.264,17,5.884,16.004,6.88l-8.075,7.984c-0.568,0.568-1.493,0.569-2.063-0.001c-0.569-0.569-0.569-1.495,0-2.064L9.93,8.828c0.145-0.141,0.376-0.139,0.517,0.005c0.141,0.144,0.139,0.375-0.006,0.516l-4.062,3.968c-0.282,0.282-0.282,0.745,0.003,1.03c0.285,0.284,0.747,0.284,1.032,0l8.074-7.985c0.711-0.71,0.711-1.868-0.002-2.579c-0.711-0.712-1.867-0.712-2.58,0l-8.074,7.984c-1.137,1.137-1.137,2.988,0.001,4.127c1.14,1.14,2.989,1.14,4.129,0l6.989-6.896c0.143-0.142,0.375-0.14,0.516,0.003c0.143,0.143,0.141,0.374-0.002,0.516l-6.988,6.895C8.054,17.836,5.743,17.836,4.317,16.411"></path>
+          </svg>
+        </a>
+        <a class="red-stingray-card__button" href="#" aria-label="More options">
+          <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="red-stingray-card__icon" aria-hidden="true">
+            <path stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M21.9,50h0M50,50h0m28.1,0h0M25.9,50a4,4,0,1,1-4-4A4,4,0,0,1,25.9,50ZM54,50a4,4,0,1,1-4-4A4,4,0,0,1,54,50Zm28.1,0a4,4,0,1,1-4-4A4,4,0,0,1,82.1,50Z"></path>
+          </svg>
+        </a>
+      </div>
+    </article>
+
+    <article class="red-stingray-card">
+      <div class="red-stingray-card__text">
+        <span>Village(exploration)</span>
+      </div>
+      <div class="red-stingray-card__icons">
+        <a class="red-stingray-card__button" href="#" aria-label="Download">
+          <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="red-stingray-card__icon" aria-hidden="true">
+            <path stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M31.8,64.5a14.5,14.5,0,0,1-3.2-28.7,17.5,17.5,0,0,1-.4-4,18.2,18.2,0,0,1,36-3.6h.3a18.2,18.2,0,0,1,3.7,36M39.1,75.4,50,86.3m0,0L60.9,75.4M50,86.3V42.7"></path>
+          </svg>
+        </a>
+        <a class="red-stingray-card__button" href="#" aria-label="Attachment">
+          <svg class="red-stingray-card__icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4.317,16.411c-1.423-1.423-1.423-3.737,0-5.16l8.075-7.984c0.994-0.996,2.613-0.996,3.611,0.001C17,4.264,17,5.884,16.004,6.88l-8.075,7.984c-0.568,0.568-1.493,0.569-2.063-0.001c-0.569-0.569-0.569-1.495,0-2.064L9.93,8.828c0.145-0.141,0.376-0.139,0.517,0.005c0.141,0.144,0.139,0.375-0.006,0.516l-4.062,3.968c-0.282,0.282-0.282,0.745,0.003,1.03c0.285,0.284,0.747,0.284,1.032,0l8.074-7.985c0.711-0.71,0.711-1.868-0.002-2.579c-0.711-0.712-1.867-0.712-2.58,0l-8.074,7.984c-1.137,1.137-1.137,2.988,0.001,4.127c1.14,1.14,2.989,1.14,4.129,0l6.989-6.896c0.143-0.142,0.375-0.14,0.516,0.003c0.143,0.143,0.141,0.374-0.002,0.516l-6.988,6.895C8.054,17.836,5.743,17.836,4.317,16.411"></path>
+          </svg>
+        </a>
+        <a class="red-stingray-card__button" href="#" aria-label="More options">
+          <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="red-stingray-card__icon" aria-hidden="true">
+            <path stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M21.9,50h0M50,50h0m28.1,0h0M25.9,50a4,4,0,1,1-4-4A4,4,0,0,1,25.9,50ZM54,50a4,4,0,1,1-4-4A4,4,0,0,1,54,50Zm28.1,0a4,4,0,1,1-4-4A4,4,0,0,1,82.1,50Z"></path>
+          </svg>
+        </a>
+      </div>
+    </article>
+
+    <article class="red-stingray-card">
+      <div class="red-stingray-card__text">
+        <span>Forest(exploration)</span>
+      </div>
+      <div class="red-stingray-card__icons">
+        <a class="red-stingray-card__button" href="#" aria-label="Download">
+          <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="red-stingray-card__icon" aria-hidden="true">
+            <path stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M31.8,64.5a14.5,14.5,0,0,1-3.2-28.7,17.5,17.5,0,0,1-.4-4,18.2,18.2,0,0,1,36-3.6h.3a18.2,18.2,0,0,1,3.7,36M39.1,75.4,50,86.3m0,0L60.9,75.4M50,86.3V42.7"></path>
+          </svg>
+        </a>
+        <a class="red-stingray-card__button" href="#" aria-label="Attachment">
+          <svg class="red-stingray-card__icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4.317,16.411c-1.423-1.423-1.423-3.737,0-5.16l8.075-7.984c0.994-0.996,2.613-0.996,3.611,0.001C17,4.264,17,5.884,16.004,6.88l-8.075,7.984c-0.568,0.568-1.493,0.569-2.063-0.001c-0.569-0.569-0.569-1.495,0-2.064L9.93,8.828c0.145-0.141,0.376-0.139,0.517,0.005c0.141,0.144,0.139,0.375-0.006,0.516l-4.062,3.968c-0.282,0.282-0.282,0.745,0.003,1.03c0.285,0.284,0.747,0.284,1.032,0l8.074-7.985c0.711-0.71,0.711-1.868-0.002-2.579c-0.711-0.712-1.867-0.712-2.58,0l-8.074,7.984c-1.137,1.137-1.137,2.988,0.001,4.127c1.14,1.14,2.989,1.14,4.129,0l6.989-6.896c0.143-0.142,0.375-0.14,0.516,0.003c0.143,0.143,0.141,0.374-0.002,0.516l-6.988,6.895C8.054,17.836,5.743,17.836,4.317,16.411"></path>
+          </svg>
+        </a>
+        <a class="red-stingray-card__button" href="#" aria-label="More options">
+          <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="red-stingray-card__icon" aria-hidden="true">
+            <path stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M21.9,50h0M50,50h0m28.1,0h0M25.9,50a4,4,0,1,1-4-4A4,4,0,0,1,25.9,50ZM54,50a4,4,0,1,1-4-4A4,4,0,0,1,54,50Zm28.1,0a4,4,0,1,1-4-4A4,4,0,0,1,82.1,50Z"></path>
+          </svg>
+        </a>
+      </div>
+    </article>
+
+    <article class="red-stingray-card">
+      <div class="red-stingray-card__text">
+        <span>Village(build)</span>
+      </div>
+      <div class="red-stingray-card__icons">
+        <a class="red-stingray-card__button" href="#" aria-label="Download">
+          <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="red-stingray-card__icon" aria-hidden="true">
+            <path stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M31.8,64.5a14.5,14.5,0,0,1-3.2-28.7,17.5,17.5,0,0,1-.4-4,18.2,18.2,0,0,1,36-3.6h.3a18.2,18.2,0,0,1,3.7,36M39.1,75.4,50,86.3m0,0L60.9,75.4M50,86.3V42.7"></path>
+          </svg>
+        </a>
+        <a class="red-stingray-card__button" href="#" aria-label="Attachment">
+          <svg class="red-stingray-card__icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4.317,16.411c-1.423-1.423-1.423-3.737,0-5.16l8.075-7.984c0.994-0.996,2.613-0.996,3.611,0.001C17,4.264,17,5.884,16.004,6.88l-8.075,7.984c-0.568,0.568-1.493,0.569-2.063-0.001c-0.569-0.569-0.569-1.495,0-2.064L9.93,8.828c0.145-0.141,0.376-0.139,0.517,0.005c0.141,0.144,0.139,0.375-0.006,0.516l-4.062,3.968c-0.282,0.282-0.282,0.745,0.003,1.03c0.285,0.284,0.747,0.284,1.032,0l8.074-7.985c0.711-0.71,0.711-1.868-0.002-2.579c-0.711-0.712-1.867-0.712-2.58,0l-8.074,7.984c-1.137,1.137-1.137,2.988,0.001,4.127c1.14,1.14,2.989,1.14,4.129,0l6.989-6.896c0.143-0.142,0.375-0.14,0.516,0.003c0.143,0.143,0.141,0.374-0.002,0.516l-6.988,6.895C8.054,17.836,5.743,17.836,4.317,16.411"></path>
+          </svg>
+        </a>
+        <a class="red-stingray-card__button" href="#" aria-label="More options">
+          <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="red-stingray-card__icon" aria-hidden="true">
+            <path stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M21.9,50h0M50,50h0m28.1,0h0M25.9,50a4,4,0,1,1-4-4A4,4,0,0,1,25.9,50ZM54,50a4,4,0,1,1-4-4A4,4,0,0,1,54,50Zm28.1,0a4,4,0,1,1-4-4A4,4,0,0,1,82.1,50Z"></path>
+          </svg>
+        </a>
+      </div>
+    </article>
+
+    <article class="red-stingray-card">
+      <div class="red-stingray-card__text">
+        <span>Forest(build)</span>
+      </div>
+      <div class="red-stingray-card__icons">
+        <a class="red-stingray-card__button" href="#" aria-label="Download">
+          <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="red-stingray-card__icon" aria-hidden="true">
+            <path stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M31.8,64.5a14.5,14.5,0,0,1-3.2-28.7,17.5,17.5,0,0,1-.4-4,18.2,18.2,0,0,1,36-3.6h.3a18.2,18.2,0,0,1,3.7,36M39.1,75.4,50,86.3m0,0L60.9,75.4M50,86.3V42.7"></path>
+          </svg>
+        </a>
+        <a class="red-stingray-card__button" href="#" aria-label="Attachment">
+          <svg class="red-stingray-card__icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4.317,16.411c-1.423-1.423-1.423-3.737,0-5.16l8.075-7.984c0.994-0.996,2.613-0.996,3.611,0.001C17,4.264,17,5.884,16.004,6.88l-8.075,7.984c-0.568,0.568-1.493,0.569-2.063-0.001c-0.569-0.569-0.569-1.495,0-2.064L9.93,8.828c0.145-0.141,0.376-0.139,0.517,0.005c0.141,0.144,0.139,0.375-0.006,0.516l-4.062,3.968c-0.282,0.282-0.282,0.745,0.003,1.03c0.285,0.284,0.747,0.284,1.032,0l8.074-7.985c0.711-0.71,0.711-1.868-0.002-2.579c-0.711-0.712-1.867-0.712-2.58,0l-8.074,7.984c-1.137,1.137-1.137,2.988,0.001,4.127c1.14,1.14,2.989,1.14,4.129,0l6.989-6.896c0.143-0.142,0.375-0.14,0.516,0.003c0.143,0.143,0.141,0.374-0.002,0.516l-6.988,6.895C8.054,17.836,5.743,17.836,4.317,16.411"></path>
+          </svg>
+        </a>
+        <a class="red-stingray-card__button" href="#" aria-label="More options">
+          <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="red-stingray-card__icon" aria-hidden="true">
+            <path stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M21.9,50h0M50,50h0m28.1,0h0M25.9,50a4,4,0,1,1-4-4A4,4,0,0,1,25.9,50ZM54,50a4,4,0,1,1-4-4A4,4,0,0,1,54,50Zm28.1,0a4,4,0,1,1-4-4A4,4,0,0,1,82.1,50Z"></path>
+          </svg>
+        </a>
+      </div>
+    </article>
+  </main>
+  <button class="uiverse-shop-button scene-back-button pokedex-back" type="button" onclick="window.location.assign('../index.html#routes')">
+    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="10" viewBox="0 0 46 16" aria-hidden="true">
+      <path d="M8,0,6.545,1.455l5.506,5.506H-30V9.039H12.052L6.545,14.545,8,16l8-8Z" transform="translate(30)"></path>
+    </svg>
+    <span class="uiverse-shop-label">back</span>
+  </button>
+</body>
+</html>
